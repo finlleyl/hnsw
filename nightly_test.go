@@ -91,6 +91,8 @@ func TestBytesPerVector(t *testing.T) {
 	const n, d, batch = 1000000, 768, 10000
 	var before, after runtime.MemStats
 	runtime.GC()
+	// The second GC finishes sweeping unreachable objects left by earlier tests.
+	runtime.GC()
 	runtime.ReadMemStats(&before)
 	ix, err := New[uint64](d, Options{M: 16, Seed: 7})
 	if err != nil {
@@ -106,6 +108,7 @@ func TestBytesPerVector(t *testing.T) {
 		}
 	}
 	vecs = nil
+	runtime.GC()
 	runtime.GC()
 	runtime.ReadMemStats(&after)
 	runtime.KeepAlive(ix)
